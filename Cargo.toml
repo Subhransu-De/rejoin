@@ -32,7 +32,7 @@ crossterm = "0.29.0"
 dirs = "7.0.0"
 jiff = { version = "1.1.1", default-features = false, features = ["std", "serde"] }
 ratatui = "0.30.2"
-rusqlite = { version = "0.41.0", features = ["bundled"] }
+rusqlite = { version = "0.43.0", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 sysinfo = "0.40.1"
