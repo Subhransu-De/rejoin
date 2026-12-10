@@ -274,7 +274,7 @@ fn fingerprint(path: &Path) -> Option<(u64, u64)> {
 mod tests {
     use std::fs;
 
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     use super::*;
     use crate::model::{Agent, SessionStatus};
@@ -294,7 +294,7 @@ mod tests {
             cwd: directory.path().to_path_buf(),
             title: "Cache test".to_owned(),
             status: SessionStatus::Idle,
-            last_activity: Utc::now(),
+            last_activity: Timestamp::now(),
             transcript: transcript.clone(),
             preview: String::new(),
             archived: false,

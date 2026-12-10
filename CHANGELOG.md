@@ -9,6 +9,7 @@ All notable changes to rejoin are documented here.
 - Hardened session parsing, title selection, partial scan failures, path handling, activity detection, and cache persistence.
 - Preserved recent handoff instructions, masked common credential patterns, and stored handoffs outside working directories.
 - Fixed agent wrapper launches, terminal ownership, interrupt handling, custom Pi session paths, and child exit codes.
+- Replaced the unmaintained `chrono` crate with `jiff`, and updated `rustix`, `serde_json`, and `serde` to clear security advisories and a yanked release. Handoff notes now write their generated time with a `Z` suffix instead of `+00:00`.
 
 ## [0.2.0] - 2026-08-16
 

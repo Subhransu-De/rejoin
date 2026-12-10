@@ -531,7 +531,7 @@ fn draw_detail(frame: &mut Frame, app: &App, area: Rect) {
                 "{} · {} · {} · {} · {}",
                 session.status.label(),
                 session.branch.as_deref().unwrap_or("no branch"),
-                session.last_activity.format("%Y-%m-%d %H:%M UTC"),
+                session.last_activity.strftime("%Y-%m-%d %H:%M UTC"),
                 session.id,
                 session.cwd.display()
             ),
@@ -563,8 +563,8 @@ fn draw_warnings(frame: &mut Frame, app: &App) {
 mod tests {
     use std::path::PathBuf;
 
-    use chrono::Utc;
     use crossterm::event::{KeyCode, KeyEvent, KeyModifiers};
+    use jiff::{SignedDuration, Timestamp};
     use ratatui::Terminal;
     use ratatui::backend::TestBackend;
 
@@ -586,7 +586,7 @@ mod tests {
                 cwd: PathBuf::from("workspace/rejoin"),
                 title: "Build the unified session manager".to_owned(),
                 status: SessionStatus::Active,
-                last_activity: Utc::now(),
+                last_activity: Timestamp::now(),
                 transcript: PathBuf::from("session.jsonl"),
                 preview: "Implemented the session scanner and responsive interface.".to_owned(),
                 archived: false,
@@ -792,10 +792,10 @@ mod tests {
     fn clock_refresh_updates_idle_labels_and_recency_results() {
         let mut app = app();
         app.filters.recency = crate::model::Recency::Day;
-        app.sessions[0].last_activity = chrono::Utc::now() - chrono::Duration::hours(23);
+        app.sessions[0].last_activity = Timestamp::now() - SignedDuration::from_hours(23);
         assert_eq!(app.visible_indices(), vec![0]);
         assert!(!app.tick());
-        app.sessions[0].last_activity = chrono::Utc::now() - chrono::Duration::hours(25);
+        app.sessions[0].last_activity = Timestamp::now() - SignedDuration::from_hours(25);
         app.last_clock_refresh = std::time::Instant::now() - std::time::Duration::from_secs(61);
         assert!(app.tick());
         assert!(app.visible_indices().is_empty());
