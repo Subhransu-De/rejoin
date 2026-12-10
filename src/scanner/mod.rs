@@ -15,7 +15,6 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
 use anyhow::{Context, Result, anyhow};
-use chrono::Duration;
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, RefreshKind, System, UpdateKind};
 
 use crate::model::{Agent, Session, SessionStatus};
@@ -391,7 +390,7 @@ fn command_matches_agent(name: &str, args: &[String], agent: Agent) -> bool {
 }
 
 fn apply_process_status(sessions: &mut [Session], snapshot: &ProcessSnapshot) {
-    let now = chrono::Utc::now();
+    let now = jiff::Timestamp::now();
     for session in sessions {
         session.status = if session.parse_error.is_some() {
             SessionStatus::Error
@@ -406,7 +405,8 @@ fn apply_process_status(sessions: &mut [Session], snapshot: &ProcessSnapshot) {
             })
         {
             SessionStatus::Active
-        } else if now - session.last_activity <= Duration::days(1) {
+        } else if now.duration_since(session.last_activity) <= jiff::SignedDuration::from_hours(24)
+        {
             SessionStatus::Idle
         } else {
             SessionStatus::Stale
