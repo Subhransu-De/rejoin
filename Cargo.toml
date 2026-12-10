@@ -27,10 +27,10 @@ eula = false
 [dependencies]
 anyhow = "1.0"
 arboard = { version = "3.6.1", default-features = false }
-chrono = { version = "0.4.45", features = ["serde"] }
 clap = { version = "4.6.5", features = ["derive"] }
 crossterm = "0.29.0"
 dirs = "7.0.0"
+jiff = { version = "1.1.1", default-features = false, features = ["std", "serde"] }
 ratatui = "0.30.2"
 rusqlite = { version = "0.41.0", features = ["bundled"] }
 serde = { version = "1.0", features = ["derive"] }

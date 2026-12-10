@@ -4,7 +4,7 @@ use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
-use chrono::Utc;
+use jiff::Timestamp;
 use serde_json::Value;
 
 use crate::model::{Agent, Handoff, Session};
@@ -158,7 +158,7 @@ fn save_in(handoff: &Handoff, directory: &Path) -> Result<PathBuf> {
         .to_string_lossy();
     let name = format!(
         "{}-{}-{}",
-        Utc::now().timestamp_nanos_opt().unwrap_or_default(),
+        Timestamp::now().as_nanosecond(),
         std::process::id(),
         safe_name
     );
@@ -430,7 +430,7 @@ fn render(session: &Session, evidence: &Evidence) -> String {
         id = session.id,
         project = session.project,
         cwd = session.cwd.display(),
-        generated = Utc::now().to_rfc3339(),
+        generated = Timestamp::now(),
         instructions = bullets(&evidence.instructions, "No later instructions recorded."),
         read_files = code_bullets(&evidence.read_files, "No read paths detected."),
         decisions = bullets(&evidence.decisions, "No explicit decisions detected."),
@@ -706,7 +706,7 @@ mod tests {
             cwd: directory.path().to_path_buf(),
             title: "sk-synthetic-secret".into(),
             status: crate::model::SessionStatus::Stale,
-            last_activity: chrono::DateTime::UNIX_EPOCH,
+            last_activity: Timestamp::UNIX_EPOCH,
             transcript,
             preview: String::new(),
             archived: false,
