@@ -325,6 +325,37 @@ mod tests {
     }
 
     #[test]
+    fn loads_cache_timestamps_written_by_chrono() {
+        // Version 3 caches were written with chrono's RFC 3339 serde format.
+        let entry = |id: &str, time: &str| {
+            format!(
+                r#""{id}.jsonl":{{"length":1,"modified_ns":2,"session":{{"id":"{id}","agent":"codex","project":"rejoin","repository":null,"branch":null,"cwd":"workspace","title":"Legacy","status":"idle","last_activity":"{time}","transcript":"{id}.jsonl","preview":"","archived":false}}}}"#
+            )
+        };
+        let json = format!(
+            r#"{{"version":{CACHE_VERSION},"entries":{{{},{}}},"sources":{{}}}}"#,
+            entry("whole", "2026-11-01T08:30:00Z"),
+            entry("fraction", "2026-12-10T16:28:46.859194Z"),
+        );
+
+        let cache: CacheFile = serde_json::from_str(&json).unwrap();
+
+        let time = |id: &str| {
+            cache.entries[&PathBuf::from(format!("{id}.jsonl"))]
+                .session
+                .last_activity
+        };
+        assert_eq!(
+            time("whole"),
+            "2026-11-01T08:30:00Z".parse::<Timestamp>().unwrap()
+        );
+        assert_eq!(
+            time("fraction"),
+            Timestamp::new(1_796_920_126, 859_194_000).unwrap()
+        );
+    }
+
+    #[test]
     fn does_not_cache_metadata_when_transcript_changes_during_scan() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("synthetic.jsonl");
