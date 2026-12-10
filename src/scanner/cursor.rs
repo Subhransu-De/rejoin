@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::Result;
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::Value;
 
@@ -78,7 +78,7 @@ pub fn scan(home: &Path, scope: Option<&Path>, cache: &SessionCache) -> Result<V
             status: SessionStatus::Stale,
             last_activity: meta
                 .updated_at_ms
-                .and_then(DateTime::<Utc>::from_timestamp_millis)
+                .and_then(|millis| Timestamp::from_millisecond(millis).ok())
                 .unwrap_or_else(|| super::common::modified_time(&path)),
             transcript,
             preview: String::new(),

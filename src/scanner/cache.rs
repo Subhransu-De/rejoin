@@ -274,7 +274,7 @@ fn fingerprint(path: &Path) -> Option<(u64, u64)> {
 mod tests {
     use std::fs;
 
-    use chrono::Utc;
+    use jiff::Timestamp;
 
     use super::*;
     use crate::model::{Agent, SessionStatus};
@@ -294,7 +294,7 @@ mod tests {
             cwd: directory.path().to_path_buf(),
             title: "Cache test".to_owned(),
             status: SessionStatus::Idle,
-            last_activity: Utc::now(),
+            last_activity: Timestamp::now(),
             transcript: transcript.clone(),
             preview: String::new(),
             archived: false,
@@ -322,6 +322,37 @@ mod tests {
         fs::write(&transcript, "{\"changed\":true}\n").unwrap();
         assert!(cache.get(&transcript).is_none());
         assert!(cache.dirty.load(Ordering::Relaxed));
+    }
+
+    #[test]
+    fn loads_cache_timestamps_written_by_chrono() {
+        // Version 3 caches were written with chrono's RFC 3339 serde format.
+        let entry = |id: &str, time: &str| {
+            format!(
+                r#""{id}.jsonl":{{"length":1,"modified_ns":2,"session":{{"id":"{id}","agent":"codex","project":"rejoin","repository":null,"branch":null,"cwd":"workspace","title":"Legacy","status":"idle","last_activity":"{time}","transcript":"{id}.jsonl","preview":"","archived":false}}}}"#
+            )
+        };
+        let json = format!(
+            r#"{{"version":{CACHE_VERSION},"entries":{{{},{}}},"sources":{{}}}}"#,
+            entry("whole", "2026-11-01T08:30:00Z"),
+            entry("fraction", "2026-12-10T16:28:46.859194Z"),
+        );
+
+        let cache: CacheFile = serde_json::from_str(&json).unwrap();
+
+        let time = |id: &str| {
+            cache.entries[&PathBuf::from(format!("{id}.jsonl"))]
+                .session
+                .last_activity
+        };
+        assert_eq!(
+            time("whole"),
+            "2026-11-01T08:30:00Z".parse::<Timestamp>().unwrap()
+        );
+        assert_eq!(
+            time("fraction"),
+            Timestamp::new(1_796_920_126, 859_194_000).unwrap()
+        );
     }
 
     #[test]
