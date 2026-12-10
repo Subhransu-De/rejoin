@@ -27,7 +27,7 @@ The command-line integration tests use temporary homes and do not read or update
 Install the version used to validate `deny.toml`, then run all advisory, license, ban, and source checks:
 
 ```sh
-cargo install cargo-deny --version 0.20.2 --locked
+cargo install cargo-deny --version 0.22.2 --locked
 cargo deny check
 ```
 
