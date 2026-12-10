@@ -1,10 +1,9 @@
 use std::fs::File;
 use std::io::{Read, Seek, SeekFrom};
 use std::path::Path;
-use std::time::SystemTime;
 
 use anyhow::{Context, Result};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use serde_json::Value;
 
 // Metadata is at the beginning of both formats. A bounded preview keeps startup
@@ -51,11 +50,12 @@ pub fn tail_values(path: &Path) -> Result<Vec<Value>> {
         .collect())
 }
 
-pub fn modified_time(path: &Path) -> DateTime<Utc> {
+pub fn modified_time(path: &Path) -> Timestamp {
     std::fs::metadata(path)
         .and_then(|metadata| metadata.modified())
-        .map(DateTime::<Utc>::from)
-        .unwrap_or_else(|_| DateTime::<Utc>::from(SystemTime::UNIX_EPOCH))
+        .ok()
+        .and_then(|modified| Timestamp::try_from(modified).ok())
+        .unwrap_or(Timestamp::UNIX_EPOCH)
 }
 
 pub fn message_text(value: &Value) -> Option<String> {

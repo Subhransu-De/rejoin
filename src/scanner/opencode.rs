@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use anyhow::{Context, Result};
-use chrono::{DateTime, Utc};
+use jiff::Timestamp;
 use rusqlite::{Connection, OpenFlags};
 
 use crate::model::{Agent, Session, SessionStatus};
@@ -40,8 +40,8 @@ pub fn scan(database: &Path) -> Result<Vec<Session>> {
             cwd,
             title: row.get(2)?,
             status: SessionStatus::Stale,
-            last_activity: DateTime::<Utc>::from_timestamp_millis(row.get(3)?)
-                .unwrap_or(DateTime::<Utc>::UNIX_EPOCH),
+            last_activity: Timestamp::from_millisecond(row.get(3)?)
+                .unwrap_or(Timestamp::UNIX_EPOCH),
             transcript: database.to_path_buf(),
             preview: String::new(),
             archived: row.get::<_, Option<i64>>(4)?.is_some(),
